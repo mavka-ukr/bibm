@@ -16,12 +16,12 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y build-essential git clang llvm lld cmake ninja-build xz-utils unzip gcc-aarch64-linux-gnu g++-aarch64-linux-gnu binutils-aarch64-linux-gnu
+        run: sudo apt-get update && sudo apt-get install -y build-essential git clang llvm lld cmake ninja-build xz-utils unzip libc6-dev-arm64-cross linux-libc-dev-arm64-cross gcc-aarch64-linux-gnu g++-aarch64-linux-gnu binutils-aarch64-linux-gnu libc6-arm64-cross
 
-      - name: Setup clang aarch64 cross-compilation
+      - name: Fix aarch64 cross-compiler sysroot paths
         run: |
-          echo "AARCH64_TARGET=aarch64-linux-gnu" >> "$GITHUB_ENV"
-          echo "AARCH64_SYSROOT=/usr/aarch64-linux-gnu" >> "$GITHUB_ENV"
+          sudo mkdir -p /usr/aarch64-linux-gnu/usr/aarch64-linux-gnu
+          sudo ln -s /usr/aarch64-linux-gnu/lib /usr/aarch64-linux-gnu/usr/aarch64-linux-gnu/lib
 
       - name: Read BibM version
         id: bibm-version
