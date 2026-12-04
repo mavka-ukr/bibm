@@ -16,7 +16,7 @@ rm -rf ".будування/версії/$BIBM_VERSION"
 
 докс перетворити --вхід=документація --вихід=".будування/версії/$BIBM_VERSION/документація" --вигляд=тема
 докс перетворити --вхід=документація --вихід=".будування/документація" --вигляд=тема
-cp -a ресурси index.html 404.html .xdocssitemapignore robots.txt .будування
+cp -a ресурси index.html 404.html .xdocssitemapignore robots.txt CNAME .будування
 докс карта --вхід=.будування --вихід=.будування --домен=біб.мавка.укр
 find .будування -type f -name "*.html" -exec sed -i "s/{{МІТКА_ЧАСУ}}/$(date +%s)/g" {} \;
 find .будування -type f -name "*.html" -exec sed -i "s/{{ВЕРСІЯ_БІБМ}}/$BIBM_VERSION/g" {} \;
