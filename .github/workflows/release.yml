@@ -145,8 +145,41 @@ jobs:
       - name: Download BibM libs
         run: bash scripts/download_libs.sh
 
-      - name: Build BibM
-        run: bash scripts/release.sh
+      - name: Build BibM linux-x86_64
+        run: bash scripts/build.sh release linux-x86_64
+
+      - name: Build BibM linux-aarch64
+        run: bash scripts/build.sh release linux-aarch64
+
+      - name: Build BibM macos-x86_64
+        run: bash scripts/build.sh release macos-x86_64
+
+      - name: Build BibM macos-aarch64
+        run: bash scripts/build.sh release macos-aarch64
+
+      - name: Build BibM windows-x86_64
+        run: bash scripts/build.sh release windows-x86_64
+
+      - name: Build BibM windows-aarch64
+        run: bash scripts/build.sh release windows-aarch64
+
+      - name: Build BibM android-aarch64
+        run: bash scripts/build.sh release android-aarch64
+
+      - name: Build BibM android-aarch64
+        run: bash scripts/build.sh release android-aarch64
+
+      - name: Package BibM release
+        run: |
+          mkdir -p випуски/${{ steps.bibm-version.outputs.version }}
+          bash scripts/package_source.sh
+          bash scripts/package_platform.sh linux-x86_64
+          bash scripts/package_platform.sh linux-aarch64
+          bash scripts/package_platform.sh macos-x86_64
+          bash scripts/package_platform.sh macos-aarch64
+          bash scripts/package_platform.sh windows-x86_64
+          bash scripts/package_platform.sh windows-aarch64
+          bash scripts/package_platform.sh android-aarch64
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
