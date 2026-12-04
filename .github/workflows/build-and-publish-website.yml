@@ -1,0 +1,38 @@
+name: Build and publish website
+
+on:
+  push:
+    branches:
+      - main
+jobs:
+  deploy:
+    name: Build and push website to static repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: "diysnist-static/bibm-website"
+          path: ".будування"
+          ssh-key: ${{ secrets.SSH_WEBSITE_DEPLOY_KEY }}
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: |
+          npm i -g xdocs
+          npm i -g sass
+          cd website
+          bash згенерувати.sh
+          cd .будування
+          git config --local user.name "Давид"
+          git config --local user.email "davyd.kohut@gmail.com"
+          git add .
+          git commit -m "🧬"
+      - uses: ad-m/github-push-action@master
+        with:
+          branch: main
+          directory: ".будування"
+          repository: "diysnist-static/bibm-website"
+          ssh: true
+          github_token: ${{ secrets.SSH_WEBSITE_DEPLOY_KEY }}
