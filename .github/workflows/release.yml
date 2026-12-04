@@ -20,7 +20,7 @@ jobs:
 
       - name: Fix aarch64 cross-compiler sysroot paths
         run: |
-          sudo mkdir -p /usr/aarch64-linux-gnu/usr/aarch64-linux-gnu /usr/aarch64-linux-gnu/usr/lib
+          sudo mkdir -p /usr/aarch64-linux-gnu/usr/aarch64-linux-gnu /usr/aarch64-linux-gnu/usr/lib/gcc
           sudo ln -s /usr/aarch64-linux-gnu/lib /usr/aarch64-linux-gnu/usr/aarch64-linux-gnu/lib
           sudo ln -s /usr/lib/gcc/aarch64-linux-gnu /usr/aarch64-linux-gnu/usr/lib/gcc/aarch64-linux-gnu
 
