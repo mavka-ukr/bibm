@@ -16,25 +16,99 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y build-essential git clang llvm cmake ninja-build xz-utils
+        run: sudo apt-get update && sudo apt-get install -y build-essential git clang llvm cmake ninja-build xz-utils unzip
+
+      - name: Read Tsil version
+        id: tsil-version
+        run: echo "version=$(tr -d '[:space:]' < ВЕРСІЯ_ЦІЛІ)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Tsil
+        id: cache-tsil
+        uses: actions/cache@v4
+        with:
+          path: /opt/tsil
+          key: tsil-${{ steps.tsil-version.outputs.version }}
 
       - name: Download and extract Tsil
+        if: steps.cache-tsil.outputs.cache-hit != 'true'
         run: |
-          TSIL_VERSION=$(tr -d '[:space:]' < ВЕРСІЯ_ЦІЛІ)
+          TSIL_VERSION="${{ steps.tsil-version.outputs.version }}"
           URL="https://github.com/tsil-ukr/files/raw/main/%D0%B2%D0%B8%D0%BF%D1%83%D1%81%D0%BA%D0%B8-%D1%86%D1%96%D0%BB%D1%96/${TSIL_VERSION}/%D1%86%D1%96%D0%BB%D1%8C-${TSIL_VERSION}-%D0%BB%D1%96%D0%BD%D1%83%D0%BA%D1%81-%D1%96%D0%BA%D1%8186_64.tar.xz"
           curl -fsSL "$URL" -o tsil.tar.xz
           mkdir -p /opt/tsil
           tar -xf tsil.tar.xz -C /opt/tsil --strip-components=1
-          echo "/opt/tsil/програми" >> "$GITHUB_PATH"
+          rm -f tsil.tar.xz
 
-      - name: Get osxcross
+      - name: Add Tsil to PATH
+        run: echo "/opt/tsil/програми" >> "$GITHUB_PATH"
+
+      - name: Cache llvm-mingw
+        id: cache-mingw
+        uses: actions/cache@v4
+        with:
+          path: llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64
+          key: llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64
+
+      - name: Setup Windows cross-compilation (llvm-mingw)
         run: |
-          mkdir -p $HOME/Compilers
-          cd $HOME/Compilers
-          git clone https://github.com/tpoechtrager/osxcross.git --depth=1
-          cd osxcross
-          wget -P tarballs https://github.com/roblabla/MacOSX-SDKs/releases/download/macosx14.0/MacOSX14.0.sdk.tar.xz
-          UNATTENDED=1 ./build.sh
+          MINGW_DIR="llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64"
+          if [ ! -d "$MINGW_DIR" ]; then
+            MINGW_URL="https://github.com/mstorsjo/llvm-mingw/releases/download/20260616/llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64.tar.xz"
+            curl -fsSL "$MINGW_URL" -o mingw.tar.xz
+            tar -xf mingw.tar.xz
+            rm -f mingw.tar.xz
+          fi
+          echo "LLVM_MINGW_PATH=$PWD/$MINGW_DIR" >> "$GITHUB_ENV"
+
+      - name: Cache Android NDK
+        id: cache-ndk
+        uses: actions/cache@v4
+        with:
+          path: android-ndk-r27d
+          key: android-ndk-r27d
+
+      - name: Setup Android cross-compilation (NDK)
+        run: |
+          NDK_DIR="android-ndk-r27d"
+          if [ ! -d "$NDK_DIR" ]; then
+            curl -fsSL "https://dl.google.com/android/repository/android-ndk-r27d-linux.zip" -o ndk.zip
+            unzip -q ndk.zip
+            rm -f ndk.zip
+          fi
+          echo "ANDROID_NDK_HOME=$PWD/$NDK_DIR" >> "$GITHUB_ENV"
+
+      - name: Restore osxcross cache
+        id: cache-osxcross-restore
+        uses: actions/cache/restore@v4
+        with:
+          path: osxcross
+          key: osxcross-MacOSX14.0-v5
+
+      - name: Setup MacOS cross-compilation (osxcross)
+        run: |
+          if [ ! -d "osxcross/target" ]; then
+            rm -rf osxcross
+            git clone https://github.com/tpoechtrager/osxcross.git
+            curl -fsSL "https://github.com/roblabla/MacOSX-SDKs/releases/download/macosx14.0/MacOSX14.0.sdk.tar.xz" \
+              -o osxcross/tarballs/MacOSX14.0.sdk.tar.xz
+            cd osxcross
+            UNATTENDED=1 ./build.sh
+            cd ..
+          fi
+
+          echo "OSXCROSS_PATH=$PWD/osxcross/target" >> "$GITHUB_ENV"
+
+          SDK_DIR=$(ls -d "$PWD"/osxcross/target/SDK/MacOSX*.sdk | head -n 1)
+          echo "CMAKE_FRAMEWORK_PATH=$SDK_DIR/System/Library/Frameworks" >> "$GITHUB_ENV"
+          echo "CMAKE_INCLUDE_PATH=$SDK_DIR/usr/include" >> "$GITHUB_ENV"
+
+      - name: Save osxcross cache
+        id: cache-osxcross-save
+        if: steps.cache-osxcross-restore.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: osxcross
+          key: ${{ steps.cache-osxcross-restore.outputs.cache-primary-key }}
 
       - name: Build BibM
         run: bash scripts/build.sh debug linux-x86_64
@@ -43,6 +117,7 @@ jobs:
         run: bash scripts/build.sh debug macos-x86_64
 
       # - name: Create GitHub Release
+      #   if: false
       #   uses: softprops/action-gh-release@v2
       #   with:
       #     files: |
