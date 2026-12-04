@@ -94,6 +94,7 @@ set_platform_vars() {
       OUTFILENAME="завантажити_РМв1_бібм.so"
       EXEOUTFILENAME="$PROGRAM_NAME"
       extra_opts="-lm -ldl -lpthread $LDFLAGS"
+      exe_link_opts="-shared -fPIC"
       setup_linux_libraries
       ;;
     macos-x86_64)
@@ -115,6 +116,7 @@ set_platform_vars() {
       OUTFILENAME="завантажити_РМв1_бібм.dynlib"
       EXEOUTFILENAME="$PROGRAM_NAME"
       extra_opts="-Wl,-export_dynamic -lm -lpthread"
+      exe_link_opts="-shared -fPIC"
       setup_macos_libraries
       ;;
     macos-aarch64)
@@ -136,6 +138,7 @@ set_platform_vars() {
       OUTFILENAME="завантажити_РМв1_бібм.dynlib"
       EXEOUTFILENAME="$PROGRAM_NAME"
       extra_opts="-Wl,-export_dynamic -lm -lpthread"
+      exe_link_opts="-shared -fPIC"
       setup_macos_libraries
       ;;
     windows-x86_64)
@@ -156,8 +159,8 @@ set_platform_vars() {
       TSIL_PLATFORM_FOLDER="віндовс-ікс86_64"
       OUTFILENAME="завантажити_РМв1_бібм.dll"
       EXEOUTFILENAME="$PROGRAM_NAME.exe"
-      exe_link_opts="-shared -fPIC"
       extra_opts="-lws2_32 -liphlpapi -luserenv -ldbghelp -lole32 -lgdi32 -lcrypt32 -luser32"
+      exe_link_opts="-shared -fPIC"
       static_libs=""
       setup_windows_libraries
       ;;
@@ -179,8 +182,8 @@ set_platform_vars() {
       TSIL_PLATFORM_FOLDER="віндовс-аарч64"
       OUTFILENAME="завантажити_РМв1_бібм.dll"
       EXEOUTFILENAME="$PROGRAM_NAME.exe"
-      exe_link_opts="-shared -fPIC"
       extra_opts="-lws2_32 -liphlpapi -luserenv -ldbghelp -lole32 -lgdi32 -lcrypt32 -luser32"
+      exe_link_opts="-shared -fPIC"
       static_libs=""
       setup_windows_libraries
       ;;
@@ -202,6 +205,7 @@ set_platform_vars() {
       OUTFILENAME="завантажити_РМв1_бібм.so"
       EXEOUTFILENAME="$PROGRAM_NAME"
       extra_opts="-ldl -lc -lm"
+      exe_link_opts="-shared -fPIC"
       setup_linux_libraries
       ;;
     *)
