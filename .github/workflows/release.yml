@@ -23,6 +23,12 @@ jobs:
           sudo mkdir -p /usr/aarch64-linux-gnu/usr/aarch64-linux-gnu
           sudo ln -s /usr/aarch64-linux-gnu/lib /usr/aarch64-linux-gnu/usr/aarch64-linux-gnu/lib
 
+      - name: Test aarch64 cross-compiler
+        run: |
+          echo 'int main() { return 0; }' > test.c
+          /usr/bin/clang --target=aarch64-linux-gnu --sysroot=/usr/aarch64-linux-gnu -fuse-ld=lld -g -O0 test.c -o test
+          echo "Cross-compiler test passed!"
+
       - name: Read BibM version
         id: bibm-version
         run: echo "version=$(tr -d '[:space:]' < ВЕРСІЯ)" >> "$GITHUB_OUTPUT"
