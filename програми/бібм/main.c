@@ -17,11 +17,11 @@
 /* The runtime library, with each platform's dynamic-library extension:
    .dll on Windows, .dynlib on macOS, .so elsewhere. */
 #ifdef _WIN32
-#define BIBM_NAME "бібм.dll"
+#define BIBM_NAME "завантажити_РМв1_бібм.dll"
 #elif defined(__APPLE__)
-#define BIBM_NAME "бібм.dynlib"
+#define BIBM_NAME "завантажити_РМв1_бібм.dynlib"
 #else
-#define BIBM_NAME "бібм.so"
+#define BIBM_NAME "завантажити_РМв1_бібм.so"
 #endif
 
 /* ---------- string helpers ---------- */
@@ -216,6 +216,8 @@ static char *build_command(const char *path_to_mavka,
   char *cmd = str_append(NULL, path_to_mavka);
   cmd = str_append(cmd, " -РМв1+=");
   cmd = str_append(cmd, path_to_bibm);
+  cmd = str_append(cmd, ":");
+  cmd = str_append(cmd, "завантажити_РМв1_бібм");
 
   for (int i = 1; cmd && i < argc; i++)
   {
