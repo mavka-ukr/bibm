@@ -171,7 +171,7 @@ jobs:
 
       - name: Package BibM release
         run: |
-          mkdir -p випуски/${{ steps.bibm-version.outputs.version }}
+          mkdir -p випуски
           bash scripts/package_source.sh
           bash scripts/package_platform.sh linux-x86_64
           bash scripts/package_platform.sh linux-aarch64
