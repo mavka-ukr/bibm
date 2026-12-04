@@ -110,16 +110,22 @@ jobs:
           path: osxcross
           key: ${{ steps.cache-osxcross-restore.outputs.cache-primary-key }}
 
+      - name: Write GPG secret files
+        env:
+          RELEASEGPGKEY: ${{ secrets.RELEASEGPGKEY }}
+          RELEASEGPGKEYPASSPHRASE: ${{ secrets.RELEASEGPGKEYPASSPHRASE }}
+        run: |
+          printf '%s\n' "$RELEASEGPGKEY" > .releasegpgkey
+          printf '%s\n' "$RELEASEGPGKEYPASSPHRASE" > .releasegpgkeypassphrase
+          chmod 600 .releasegpgkey .releasegpgkeypassphrase
+
       - name: Build BibM
-        run: bash scripts/build.sh debug linux-x86_64
+        run: bash scripts/r.sh
 
-      - name: Build BibM macos
-        run: bash scripts/build.sh debug macos-x86_64
-
-      # - name: Create GitHub Release
-      #   if: false
-      #   uses: softprops/action-gh-release@v2
-      #   with:
-      #     files: |
-      #       release-artifacts.tar.gz
-      #       build/path/to/specific-file
+      - name: Create GitHub Release
+        if: false
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            release-artifacts.tar.gz
+            build/path/to/specific-file
