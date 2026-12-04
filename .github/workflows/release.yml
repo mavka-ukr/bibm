@@ -144,5 +144,7 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.bibm-version.outputs.version }}
+          name: ${{ steps.bibm-version.outputs.version }}
           files: |
             ./випуски/${{ steps.bibm-version.outputs.version }}/*
