@@ -3,9 +3,10 @@
  *
  * Runs:  мавка -РМв1+=<завантажити_РМв1_бібм next to this launcher>:завантажити_РМв1_бібм [arguments...]
  *
- * The мавка executable is taken from the MAVKA environment variable;
- * "мавка" (looked up on PATH, ".exe" appended automatically) is the
- * fallback when the variable is unset or empty.
+ * The мавка executable comes from the launcher argument
+ * "бібм -мавка <path to мавка> [script and arguments...]", then from the
+ * MAVKA environment variable; "мавка" (looked up on PATH, ".exe" appended
+ * automatically on Windows) is the fallback when neither is given.
  *
  * Build (plain entry point `main`, no -municode, no special linker flags):
  *   Windows (MinGW-w64):  gcc -o launcher.exe mavka_launcher.c
@@ -36,7 +37,7 @@
 #ifdef _WIN32
 #include <windows.h>
 #include <shellapi.h> /* CommandLineToArgvW */
-#include <wchar.h>    /* wcslen */
+#include <wchar.h>    /* wcscmp, wcslen */
 #else
 #include <unistd.h>
 #include <errno.h>
@@ -60,6 +61,10 @@
    -РМв1+=<library path>:завантажити_РМв1_бібм */
 #define BIBM_FLAG L"-РМв1+="
 #define BIBM_LOAD L"завантажити_РМв1_бібм"
+
+/* The launcher flag that names the мавка executable:
+   бібм -мавка <path to мавка> [script and arguments...] */
+#define MAVKA_FLAG L"-мавка"
 
 /* Fallback interpreter name when MAVKA is unset or empty. */
 #define MAVKA_FALLBACK L"мавка"
@@ -350,11 +355,31 @@ static int run_process(wchar_t *const *args)
 
 static int launcher_main(int argc, wchar_t **argv)
 {
-  /* the interpreter path comes from the environment, with "мавка"
-     as the fallback when the variable is unset or empty */
+  /* scan the launcher arguments: -мавка <path> names the interpreter
+     and is consumed here (never forwarded to мавка); everything else,
+     including later -мавка occurrences, is forwarded unchanged */
+  wchar_t *arg_mavka = NULL;
+  for (int i = 1; i < argc; i++)
+  {
+    if (wcscmp(argv[i], MAVKA_FLAG) == 0)
+    {
+      if (i + 1 >= argc)
+      {
+        write_output(L"error: -мавка requires a path to the мавка executable\n", 1);
+        return 2;
+      }
+      arg_mavka = argv[i + 1];
+      break; /* first occurrence wins; the rest are forwarded as-is */
+    }
+  }
+
+  /* the interpreter path: -мавка argument, then the MAVKA environment
+     variable, with "мавка" as the fallback when neither is given */
   wchar_t *env_mavka = get_env_mavka();
   const wchar_t *path_to_mavka =
-      (env_mavka && *env_mavka) ? env_mavka : MAVKA_FALLBACK;
+      (arg_mavka && *arg_mavka)   ? arg_mavka
+      : (env_mavka && *env_mavka) ? env_mavka
+                                  : MAVKA_FALLBACK;
 
   wchar_t *exe_path = get_executable_path();
   if (!exe_path)
@@ -410,10 +435,18 @@ static int launcher_main(int argc, wchar_t **argv)
   args[0] = wstr_dup(path_to_mavka);
   int ok = args[0] != NULL;
   args[1] = bibm_flag; /* ownership moved into args */
+  size_t n = 2;        /* args[0] and args[1] are filled; args stays contiguous */
   for (int i = 1; ok && i < argc; i++)
   {
-    args[i + 1] = wstr_dup(argv[i]);
-    ok = args[i + 1] != NULL;
+    /* skip the consumed pair: -мавка and the path that follows it */
+    if (arg_mavka && wcscmp(argv[i], MAVKA_FLAG) == 0)
+    {
+      i++; /* the path itself, already validated in the scan above */
+      continue;
+    }
+    args[n] = wstr_dup(argv[i]);
+    ok = args[n] != NULL;
+    n++;
   }
 
   int status;
@@ -478,6 +511,10 @@ int main(void)
    -РМв1+=<library path>:завантажити_РМв1_бібм */
 #define BIBM_FLAG "-РМв1+="
 #define BIBM_LOAD "завантажити_РМв1_бібм"
+
+/* The launcher flag that names the мавка executable:
+   бібм -мавка <path to мавка> [script and arguments...] */
+#define MAVKA_FLAG "-мавка"
 
 /* Fallback interpreter name when MAVKA is unset or empty. */
 #define MAVKA_FALLBACK "мавка"
@@ -679,11 +716,31 @@ static int run_process(char *const *args)
 
 static int launcher_main(int argc, char **argv)
 {
-  /* the interpreter path comes from the environment, with "мавка"
-     as the fallback when the variable is unset or empty */
+  /* scan the launcher arguments: -мавка <path> names the interpreter
+     and is consumed here (never forwarded to мавка); everything else,
+     including later -мавка occurrences, is forwarded unchanged */
+  char *arg_mavka = NULL;
+  for (int i = 1; i < argc; i++)
+  {
+    if (strcmp(argv[i], MAVKA_FLAG) == 0)
+    {
+      if (i + 1 >= argc)
+      {
+        fprintf(stderr, "error: -мавка requires a path to the мавка executable\n");
+        return 2;
+      }
+      arg_mavka = argv[i + 1];
+      break; /* first occurrence wins; the rest are forwarded as-is */
+    }
+  }
+
+  /* the interpreter path: -мавка argument, then the MAVKA environment
+     variable, with "мавка" as the fallback when neither is given */
   char *env_mavka = get_env_mavka();
   const char *path_to_mavka =
-      (env_mavka && *env_mavka) ? env_mavka : MAVKA_FALLBACK;
+      (arg_mavka && *arg_mavka)   ? arg_mavka
+      : (env_mavka && *env_mavka) ? env_mavka
+                                  : MAVKA_FALLBACK;
 
   char *exe_path = get_executable_path();
   if (!exe_path)
@@ -739,10 +796,18 @@ static int launcher_main(int argc, char **argv)
   args[0] = str_dup(path_to_mavka);
   int ok = args[0] != NULL;
   args[1] = bibm_flag; /* ownership moved into args */
+  size_t n = 2;        /* args[0] and args[1] are filled; args stays contiguous */
   for (int i = 1; ok && i < argc; i++)
   {
-    args[i + 1] = str_dup(argv[i]);
-    ok = args[i + 1] != NULL;
+    /* skip the consumed pair: -мавка and the path that follows it */
+    if (arg_mavka && strcmp(argv[i], MAVKA_FLAG) == 0)
+    {
+      i++; /* the path itself, already validated in the scan above */
+      continue;
+    }
+    args[n] = str_dup(argv[i]);
+    ok = args[n] != NULL;
+    n++;
   }
 
   int status;

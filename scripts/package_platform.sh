@@ -3,7 +3,7 @@ set -e
 
 RUNDIR="$PWD"
 
-PROGRAM_NAME="мавка"
+PROGRAM_NAME="бібм"
 BUILD_VERSION=$(cat ВЕРСІЯ)
 BUILD_PLATFORM="$1"
 
@@ -14,25 +14,25 @@ print_usage() {
 
 set_platform_vars() {
   local platform="$1"
-  local system arch tsil_system tsil_arch outfile
+  local system arch tsil_system tsil_arch outfile outfiledll
 
   case "$platform" in
     linux-i686)
-      system="linux"; arch="i686"; tsil_system="лінукс"; tsil_arch="ай686"; outfile="$PROGRAM_NAME" ;;
+      system="linux"; arch="i686"; tsil_system="лінукс"; tsil_arch="ай686"; outfile="$PROGRAM_NAME"; outfiledll="завантажити_РМв1_бібм.so" ;;
     linux-x86_64)
-      system="linux"; arch="x86_64"; tsil_system="лінукс"; tsil_arch="ікс86_64"; outfile="$PROGRAM_NAME" ;;
+      system="linux"; arch="x86_64"; tsil_system="лінукс"; tsil_arch="ікс86_64"; outfile="$PROGRAM_NAME"; outfiledll="завантажити_РМв1_бібм.so" ;;
     linux-aarch64)
-      system="linux"; arch="aarch64"; tsil_system="лінукс"; tsil_arch="аарч64"; outfile="$PROGRAM_NAME" ;;
+      system="linux"; arch="aarch64"; tsil_system="лінукс"; tsil_arch="аарч64"; outfile="$PROGRAM_NAME"; outfiledll="завантажити_РМв1_бібм.so" ;;
     macos-x86_64)
-      system="macos"; arch="x86_64"; tsil_system="макос"; tsil_arch="ікс86_64"; outfile="$PROGRAM_NAME" ;;
+      system="macos"; arch="x86_64"; tsil_system="макос"; tsil_arch="ікс86_64"; outfile="$PROGRAM_NAME"; outfiledll="завантажити_РМв1_бібм.dylib" ;;
     macos-aarch64)
-      system="macos"; arch="aarch64"; tsil_system="макос"; tsil_arch="аарч64"; outfile="$PROGRAM_NAME" ;;
+      system="macos"; arch="aarch64"; tsil_system="макос"; tsil_arch="аарч64"; outfile="$PROGRAM_NAME"; outfiledll="завантажити_РМв1_бібм.dylib" ;;
     windows-x86_64)
-      system="windows"; arch="x86_64"; tsil_system="віндовс"; tsil_arch="ікс86_64"; outfile="$PROGRAM_NAME.exe" ;;
+      system="windows"; arch="x86_64"; tsil_system="віндовс"; tsil_arch="ікс86_64"; outfile="$PROGRAM_NAME.exe"; outfiledll="завантажити_РМв1_бібм.dll" ;;
     windows-aarch64)
-      system="windows"; arch="aarch64"; tsil_system="віндовс"; tsil_arch="аарч64"; outfile="$PROGRAM_NAME.exe" ;;
+      system="windows"; arch="aarch64"; tsil_system="віндовс"; tsil_arch="аарч64"; outfile="$PROGRAM_NAME.exe"; outfiledll="завантажити_РМв1_бібм.dll" ;;
     android-aarch64)
-      system="android"; arch="aarch64"; tsil_system="андроїд"; tsil_arch="аарч64"; outfile="$PROGRAM_NAME" ;;
+      system="android"; arch="aarch64"; tsil_system="андроїд"; tsil_arch="аарч64"; outfile="$PROGRAM_NAME"; outfiledll="завантажити_РМв1_бібм.so" ;;
     *)
       echo "Unsupported build platform: $platform"
       exit 1 ;;
@@ -43,6 +43,7 @@ set_platform_vars() {
   TSIL_SYSTEM="$tsil_system"
   TSIL_ARCH="$tsil_arch"
   OUTFILENAME="$outfile"
+  OUTFILEDLL="$outfiledll"
 }
 
 if [ -z "$BUILD_PLATFORM" ]; then
@@ -64,6 +65,7 @@ mkdir -p "$BINDIR"
 prepare_platform_dir() {
   echo "$PWD"
   cp "будування/$BUILD_VERSION/$TSIL_SYSTEM-$TSIL_ARCH/випуск/готове/$OUTFILENAME" "$BINDIR"
+  cp "будування/$BUILD_VERSION/$TSIL_SYSTEM-$TSIL_ARCH/випуск/готове/$OUTFILEDLL" "$BINDIR"
   # mkdir -p "$PLATFORMDIR/визначення"
   # cp -a "машина/визначення" "$PLATFORMDIR"
   cp ДОЗВІЛ "$PLATFORMDIR/ДОЗВІЛ"

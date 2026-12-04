@@ -3,7 +3,7 @@ set -e
 
 RUNDIR="$PWD"
 
-PROGRAM_NAME="кзм"
+PROGRAM_NAME="бібм"
 BUILD_VERSION=$(cat ВЕРСІЯ)
 
 VERSIONDIR="випуски/$BUILD_VERSION"
