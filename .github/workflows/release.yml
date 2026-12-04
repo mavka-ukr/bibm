@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y build-essential cmake ninja-build xz-utils
+
+      - name: Download and extract Tsil
+        run: |
+          TSIL_VERSION=$(tr -d '[:space:]' < ВЕРСІЯ_ЦІЛІ)
+          URL="https://github.com/tsil-ukr/files/raw/main/%D0%B2%D0%B8%D0%BF%D1%83%D1%81%D0%BA%D0%B8-%D1%86%D1%96%D0%BB%D1%96/${TSIL_VERSION}/%D1%86%D1%96%D0%BB%D1%8C-${TSIL_VERSION}-%D0%BB%D1%96%D0%BD%D1%83%D0%BA%D1%81-%D1%96%D0%BA%D1%8186_64.tar.xz"
+          curl -fsSL "$URL" -o tsil.tar.xz
+          mkdir -p /opt/tsil
+          tar -xf tsil.tar.xz -C /opt/tsil --strip-components=1
+          echo "/opt/tsil/програми" >> "$GITHUB_PATH"
+
+      - name: Build BibM
+        run: bash scripts/build.sh debug linux-x86_64
+
+      # - name: Create GitHub Release
+      #   uses: softprops/action-gh-release@v2
+      #   with:
+      #     files: |
+      #       release-artifacts.tar.gz
+      #       build/path/to/specific-file
