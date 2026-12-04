@@ -66,8 +66,7 @@ prepare_platform_dir() {
   echo "$PWD"
   cp "будування/$BUILD_VERSION/$TSIL_SYSTEM-$TSIL_ARCH/випуск/готове/$OUTFILENAME" "$BINDIR"
   cp "будування/$BUILD_VERSION/$TSIL_SYSTEM-$TSIL_ARCH/випуск/готове/$OUTFILEDLL" "$BINDIR"
-  # mkdir -p "$PLATFORMDIR/визначення"
-  # cp -a "машина/визначення" "$PLATFORMDIR"
+  cp LICENSE "$PLATFORMDIR/LICENSE"
   cp ДОЗВІЛ "$PLATFORMDIR/ДОЗВІЛ"
 }
 
