@@ -16,7 +16,12 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y build-essential git clang llvm cmake ninja-build xz-utils unzip
+        run: sudo apt-get update && sudo apt-get install -y build-essential git clang llvm lld cmake ninja-build xz-utils unzip gcc-aarch64-linux-gnu g++-aarch64-linux-gnu binutils-aarch64-linux-gnu
+
+      - name: Setup clang aarch64 cross-compilation
+        run: |
+          echo "AARCH64_TARGET=aarch64-linux-gnu" >> "$GITHUB_ENV"
+          echo "AARCH64_SYSROOT=/usr/aarch64-linux-gnu" >> "$GITHUB_ENV"
 
       - name: Read BibM version
         id: bibm-version
@@ -137,7 +142,6 @@ jobs:
         run: bash scripts/r.sh
 
       - name: Create GitHub Release
-        if: false
         uses: softprops/action-gh-release@v2
         with:
           files: |
