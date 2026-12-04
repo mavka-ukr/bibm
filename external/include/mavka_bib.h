@@ -1,3 +1,9 @@
+#ifndef MAVKA_BIB_H
+#define MAVKA_BIB_H
+
+#include <stdint.h>
+#include <stddef.h>
+
 typedef void (*MavkaBibReadFileCallback)(uint8_t *data, size_t size, size_t error, void *arg);
 
 void *mavka_bib_malloc(void *ctx, size_t size);
@@ -10,3 +16,5 @@ void mavka_bib_read_file_async(
     size_t path_size,
     MavkaBibReadFileCallback callback,
     void *arg);
+
+#endif // MAVKA_BIB_H

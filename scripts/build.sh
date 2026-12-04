@@ -57,7 +57,8 @@ set_platform_vars() {
       TARGET_LDFLAGS="-fuse-ld=lld"
       TSIL_PLATFORM="лінукс-ай686"
       TSIL_PLATFORM_FOLDER="лінукс-ай686"
-      OUTFILENAME="$PROGRAM_NAME.so"
+      OUTFILENAME="завантажити_РМв1_бібм.so"
+      EXEOUTFILENAME="$PROGRAM_NAME"
       extra_opts="-lm -ldl -lpthread"
       exe_link_opts="-shared -fPIC"
       setup_linux_libraries
@@ -73,7 +74,8 @@ set_platform_vars() {
       TARGET_LDFLAGS="-fuse-ld=lld"
       TSIL_PLATFORM="лінукс-ікс86_64"
       TSIL_PLATFORM_FOLDER="лінукс-ікс86_64"
-      OUTFILENAME="$PROGRAM_NAME.so"
+      OUTFILENAME="завантажити_РМв1_бібм.so"
+      EXEOUTFILENAME="$PROGRAM_NAME"
       extra_opts="-lm -ldl -lpthread"
       exe_link_opts="-shared -fPIC"
       setup_linux_libraries
@@ -89,7 +91,8 @@ set_platform_vars() {
       TARGET_LDFLAGS="-fuse-ld=lld"
       TSIL_PLATFORM="лінукс-аарч64"
       TSIL_PLATFORM_FOLDER="лінукс-аарч64"
-      OUTFILENAME="$PROGRAM_NAME.so"
+      OUTFILENAME="завантажити_РМв1_бібм.so"
+      EXEOUTFILENAME="$PROGRAM_NAME"
       extra_opts="-lm -ldl -lpthread $LDFLAGS"
       setup_linux_libraries
       ;;
@@ -109,7 +112,8 @@ set_platform_vars() {
       TARGET_CFLAGS="$OPTIMIZATIONS_CFLAGS"
       TSIL_PLATFORM="макос-ікс86_64"
       TSIL_PLATFORM_FOLDER="макос-ікс86_64"
-      OUTFILENAME="$PROGRAM_NAME.dynlib"
+      OUTFILENAME="завантажити_РМв1_бібм.dynlib"
+      EXEOUTFILENAME="$PROGRAM_NAME"
       extra_opts="-Wl,-export_dynamic -lm -lpthread"
       setup_macos_libraries
       ;;
@@ -129,7 +133,8 @@ set_platform_vars() {
       TARGET_CFLAGS="$OPTIMIZATIONS_CFLAGS"
       TSIL_PLATFORM="макос-аарч64"
       TSIL_PLATFORM_FOLDER="макос-аарч64"
-      OUTFILENAME="$PROGRAM_NAME.dynlib"
+      OUTFILENAME="завантажити_РМв1_бібм.dynlib"
+      EXEOUTFILENAME="$PROGRAM_NAME"
       extra_opts="-Wl,-export_dynamic -lm -lpthread"
       setup_macos_libraries
       ;;
@@ -149,8 +154,9 @@ set_platform_vars() {
       TARGET_CFLAGS="$OPTIMIZATIONS_CFLAGS"
       TSIL_PLATFORM="віндовс-ікс86_64"
       TSIL_PLATFORM_FOLDER="віндовс-ікс86_64"
-      OUTFILENAME="$PROGRAM_NAME.dll"
-      exe_link_opts=""
+      OUTFILENAME="завантажити_РМв1_бібм.dll"
+      EXEOUTFILENAME="$PROGRAM_NAME.exe"
+      exe_link_opts="-shared -fPIC"
       extra_opts="-lws2_32 -liphlpapi -luserenv -ldbghelp -lole32 -lgdi32 -lcrypt32 -luser32"
       static_libs=""
       setup_windows_libraries
@@ -171,8 +177,9 @@ set_platform_vars() {
       TARGET_CFLAGS="$OPTIMIZATIONS_CFLAGS"
       TSIL_PLATFORM="віндовс-аарч64"
       TSIL_PLATFORM_FOLDER="віндовс-аарч64"
-      OUTFILENAME="$PROGRAM_NAME.dll"
-      exe_link_opts=""
+      OUTFILENAME="завантажити_РМв1_бібм.dll"
+      EXEOUTFILENAME="$PROGRAM_NAME.exe"
+      exe_link_opts="-shared -fPIC"
       extra_opts="-lws2_32 -liphlpapi -luserenv -ldbghelp -lole32 -lgdi32 -lcrypt32 -luser32"
       static_libs=""
       setup_windows_libraries
@@ -192,7 +199,8 @@ set_platform_vars() {
       TARGET_CFLAGS="$OPTIMIZATIONS_CFLAGS"
       TSIL_PLATFORM="лінукс-аарч64"
       TSIL_PLATFORM_FOLDER="андроїд-аарч64"
-      OUTFILENAME="$PROGRAM_NAME"
+      OUTFILENAME="завантажити_РМв1_бібм.so"
+      EXEOUTFILENAME="$PROGRAM_NAME"
       extra_opts="-ldl -lc -lm"
       setup_linux_libraries
       ;;
@@ -260,8 +268,8 @@ echo "створення виконуваного файлу"
 
 set -x
 
-$TARGET_CC -o $READY_DIR/бібм програми/бібм/main.c
+$TARGET_CC -o $READY_DIR/$EXEOUTFILENAME програми/бібм/main.c
 
 set +x
 
-echo "готово: $READY_DIR/бібм"
+echo "готово: $READY_DIR/$EXEOUTFILENAME"
