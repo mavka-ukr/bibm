@@ -18,11 +18,12 @@ jobs:
       - name: Install build tools
         run: sudo apt-get update && sudo apt-get install -y build-essential git clang llvm lld cmake ninja-build xz-utils unzip libc6-dev-arm64-cross linux-libc-dev-arm64-cross gcc-aarch64-linux-gnu g++-aarch64-linux-gnu binutils-aarch64-linux-gnu libc6-arm64-cross
 
-      - name: Fix aarch64 cross-compiler sysroot paths
+      - name: Setup aarch64 sysroot
         run: |
           sudo mkdir -p /usr/aarch64-linux-gnu/usr/aarch64-linux-gnu /usr/aarch64-linux-gnu/usr/lib/gcc
-          sudo ln -s /usr/aarch64-linux-gnu/lib /usr/aarch64-linux-gnu/usr/aarch64-linux-gnu/lib
-          sudo ln -s /usr/lib/gcc/aarch64-linux-gnu /usr/aarch64-linux-gnu/usr/lib/gcc/aarch64-linux-gnu
+          sudo ln -sfn /usr/aarch64-linux-gnu/lib /usr/aarch64-linux-gnu/usr/aarch64-linux-gnu/lib
+          sudo ln -sfn /usr/lib/gcc/aarch64-linux-gnu /usr/aarch64-linux-gnu/usr/lib/gcc/aarch64-linux-gnu
+          sudo ln -sfn /usr/aarch64-linux-gnu/include /usr/aarch64-linux-gnu/usr/include
 
       - name: Test aarch64 cross-compiler
         run: |
