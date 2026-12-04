@@ -1,6 +1,6 @@
 #include <stdio.h>
-#include "./tsil.h"
-#include "./mavka_bib.h"
+#include "tsil.h"
+#include "mavka_bib.h"
 
 static int mavka_bib_read_file(
     void *ctx,

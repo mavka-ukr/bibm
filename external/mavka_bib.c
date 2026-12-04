@@ -1,5 +1,5 @@
-#include "./tsil.h"
-#include "./mavka_bib.h"
+#include "tsil.h"
+#include "mavka_bib.h"
 
 typedef void (*БібліотекаМавкиАфсОбробникПрочитання)(п8 *дані, природне розмір, природне помилка, адреса аргумент);
 
