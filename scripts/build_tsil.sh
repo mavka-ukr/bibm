@@ -7,7 +7,15 @@ TSIL_CMD="${4:-ціль}"
 CLANG="$5"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-LIST_FILE="$ROOT_DIR/БУДЦ"
+
+# Додайте сюди будь-яку кількість файлів.
+# Кожен рядок із файлу буде автоматично отримувати префікс —
+# шлях до директорії цього файлу відносно поточної директорії (pwd).
+# Наприклад, для /root/hello/БУДЦ при запуску з /root
+# рядок "а.ц" стане "./hello/а.ц"
+LIST_FILES=(
+  "$ROOT_DIR/бібм/ФайлиЦілі"
+)
 
 BUILD_VERSION=$(cat "$ROOT_DIR/ВЕРСІЯ" | xargs)
 
@@ -76,30 +84,55 @@ esac
 
 SEMIREADY_DIR="$ROOT_DIR/будування/$BUILD_VERSION/$TSIL_PLATFORM_FOLDER/$TSIL_MODE/напівготове/сіанг"
 
-if [ ! -f "$LIST_FILE" ]; then
-  echo "Помилка: Файл конфігурації '$LIST_FILE' не знайдено." >&2
-  exit 1
-fi
+# Перевіряємо, що кожен файл зі списку існує
+for f in "${LIST_FILES[@]}"; do
+  if [ ! -f "$f" ]; then
+    echo "Помилка: Файл конфігурації '$f' не знайдено." >&2
+    exit 1
+  fi
+done
 
+# Для кожного файлу виводить його рядки з префіксом ./<директорія-файлу-відносно-pwd>/
+# Порожні рядки та рядки, що починаються з #, пропускаються.
+prefixed_lines() {
+  local file="$1"
+  local rel_dir prefix
+  rel_dir="$(realpath --relative-to="$(pwd)" "$(dirname "$file")")"
+  if [ "$rel_dir" = "." ]; then
+    prefix="."
+  else
+    prefix="./$rel_dir"
+  fi
+  while IFS= read -r line || [ -n "$line" ]; do
+    line=$(echo "$line" | xargs)
+    [[ -z "$line" || "$line" =~ ^# ]] && continue
+    echo "$prefix/$line"
+  done < "$file"
+}
+
+# Проходимо по всіх файлах списку, кожен рядок уже з префіксом.
 while IFS= read -r line || [ -n "$line" ]; do
-  line=$(echo "$line" | xargs)
-  [[ -z "$line" || "$line" =~ ^# ]] && continue
   mkdir -p "$SEMIREADY_DIR/$(dirname "$line")"
-done < "$LIST_FILE"
+done < <(
+  for f in "${LIST_FILES[@]}"; do
+    prefixed_lines "$f"
+  done
+)
 
 OFILES=""
 while IFS= read -r line || [ -n "$line" ]; do
-  line=$(echo "$line" | xargs)
-  [[ -z "$line" || "$line" =~ ^# ]] && continue
-
-  echo "компілювання $line" >&2
+  echo "переклад $line" >&2
   $TSIL_CMD \
     "$(realpath --relative-to="$(pwd)" "$SEMIREADY_DIR/$line.c")" -Ф=сіанг -П="$TSIL_PLATFORM" \
-    скомпілювати \
-    "$(realpath --relative-to="$(pwd)" "$line")" -В=./КД/визначення -В=./визначення >&2
+    перекласти \
+    "$(realpath --relative-to="$(pwd)" "$line")" -В=./бібм/визначення >&2
 
-  $CLANG -c -o "$SEMIREADY_DIR/$line.o" "$SEMIREADY_DIR/$line.c"
+  $CLANG -fPIC -c -o "$SEMIREADY_DIR/$line.o" "$SEMIREADY_DIR/$line.c"
   OFILES+=" $SEMIREADY_DIR/$line.o"
-done < "$LIST_FILE"
+done < <(
+  for f in "${LIST_FILES[@]}"; do
+    prefixed_lines "$f"
+  done
+)
 
 echo "$OFILES"
