@@ -24,9 +24,9 @@ set_platform_vars() {
     linux-aarch64)
       system="linux"; arch="aarch64"; tsil_system="лінукс"; tsil_arch="аарч64"; outfile="$PROGRAM_NAME"; outfiledll="завантажити_РМв1_бібм.so" ;;
     macos-x86_64)
-      system="macos"; arch="x86_64"; tsil_system="макос"; tsil_arch="ікс86_64"; outfile="$PROGRAM_NAME"; outfiledll="завантажити_РМв1_бібм.dylib" ;;
+      system="macos"; arch="x86_64"; tsil_system="макос"; tsil_arch="ікс86_64"; outfile="$PROGRAM_NAME"; outfiledll="завантажити_РМв1_бібм.dynlib" ;;
     macos-aarch64)
-      system="macos"; arch="aarch64"; tsil_system="макос"; tsil_arch="аарч64"; outfile="$PROGRAM_NAME"; outfiledll="завантажити_РМв1_бібм.dylib" ;;
+      system="macos"; arch="aarch64"; tsil_system="макос"; tsil_arch="аарч64"; outfile="$PROGRAM_NAME"; outfiledll="завантажити_РМв1_бібм.dynlib" ;;
     windows-x86_64)
       system="windows"; arch="x86_64"; tsil_system="віндовс"; tsil_arch="ікс86_64"; outfile="$PROGRAM_NAME.exe"; outfiledll="завантажити_РМв1_бібм.dll" ;;
     windows-aarch64)
