@@ -119,6 +119,9 @@ jobs:
           printf '%s\n' "$RELEASEGPGKEYPASSPHRASE" > .releasegpgkeypassphrase
           chmod 600 .releasegpgkey .releasegpgkeypassphrase
 
+      - name: Download BibM libs
+        run: bash scripts/download_libs.sh
+
       - name: Build BibM
         run: bash scripts/r.sh
 
