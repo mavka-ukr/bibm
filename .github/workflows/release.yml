@@ -18,6 +18,10 @@ jobs:
       - name: Install build tools
         run: sudo apt-get update && sudo apt-get install -y build-essential git clang llvm cmake ninja-build xz-utils unzip
 
+      - name: Read BibM version
+        id: bibm-version
+        run: echo "version=$(tr -d '[:space:]' < ВЕРСІЯ)" >> "$GITHUB_OUTPUT"
+
       - name: Read Tsil version
         id: tsil-version
         run: echo "version=$(tr -d '[:space:]' < ВЕРСІЯ_ЦІЛІ)" >> "$GITHUB_OUTPUT"
@@ -119,6 +123,13 @@ jobs:
           printf '%s\n' "$RELEASEGPGKEYPASSPHRASE" > .releasegpgkeypassphrase
           chmod 600 .releasegpgkey .releasegpgkeypassphrase
 
+      - name: Cache BibM libs
+        uses: actions/cache@v4
+        with:
+          path: |
+            scripts/*.tar.gz
+          key: bibm-libs-${{ hashFiles('scripts/NCURSES_VERSION', 'scripts/READLINE_VERSION', 'scripts/LIBUV_VERSION', 'scripts/OPENSSL_VERSION', 'scripts/CURL_VERSION') }}
+
       - name: Download BibM libs
         run: bash scripts/download_libs.sh
 
@@ -130,5 +141,4 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            release-artifacts.tar.gz
-            build/path/to/specific-file
+            ./випуски/${{ steps.bibm-version.outputs.version }}/*
