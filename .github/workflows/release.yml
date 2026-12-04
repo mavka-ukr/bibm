@@ -20,13 +20,15 @@ jobs:
 
       - name: Fix aarch64 cross-compiler sysroot paths
         run: |
-          sudo mkdir -p /usr/aarch64-linux-gnu/usr/aarch64-linux-gnu
+          sudo mkdir -p /usr/aarch64-linux-gnu/usr/aarch64-linux-gnu /usr/aarch64-linux-gnu/usr/lib
           sudo ln -s /usr/aarch64-linux-gnu/lib /usr/aarch64-linux-gnu/usr/aarch64-linux-gnu/lib
+          sudo ln -s /usr/lib/gcc/aarch64-linux-gnu /usr/aarch64-linux-gnu/usr/lib/gcc/aarch64-linux-gnu
 
       - name: Test aarch64 cross-compiler
         run: |
           echo 'int main() { return 0; }' > test.c
           /usr/bin/clang --target=aarch64-linux-gnu --sysroot=/usr/aarch64-linux-gnu -fuse-ld=lld -g -O0 test.c -o test
+          rm -f test.c test
           echo "Cross-compiler test passed!"
 
       - name: Read BibM version
