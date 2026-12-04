@@ -27,8 +27,20 @@ jobs:
           tar -xf tsil.tar.xz -C /opt/tsil --strip-components=1
           echo "/opt/tsil/програми" >> "$GITHUB_PATH"
 
+      - name: Get osxcross
+        run: |
+          mkdir -p $HOME/Compilers
+          cd $HOME/Compilers
+          git clone https://github.com/tpoechtrager/osxcross.git --depth=1
+          cd osxcross
+          wget -P tarballs https://github.com/roblabla/MacOSX-SDKs/releases/download/macosx14.0/MacOSX14.0.sdk.tar.xz
+          UNATTENDED=1 ./build.sh
+
       - name: Build BibM
         run: bash scripts/build.sh debug linux-x86_64
+
+      - name: Build BibM macos
+        run: bash scripts/build.sh debug macos-x86_64
 
       # - name: Create GitHub Release
       #   uses: softprops/action-gh-release@v2
