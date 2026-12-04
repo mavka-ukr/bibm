@@ -20,10 +20,10 @@ jobs:
 
       - name: Setup aarch64 sysroot
         run: |
-          sudo mkdir -p /usr/aarch64-linux-gnu/usr/aarch64-linux-gnu /usr/aarch64-linux-gnu/usr/lib/gcc
+          sudo rm -rf /usr/aarch64-linux-gnu/usr/lib/gcc/aarch64-linux-gnu
+          sudo mkdir -p /usr/aarch64-linux-gnu/usr/aarch64-linux-gnu /usr/aarch64-linux-gnu/usr/lib
           sudo ln -sfn /usr/aarch64-linux-gnu/lib /usr/aarch64-linux-gnu/usr/aarch64-linux-gnu/lib
-          sudo ln -sfn /usr/lib/gcc/aarch64-linux-gnu /usr/aarch64-linux-gnu/usr/lib/gcc/aarch64-linux-gnu
-          sudo ln -sfn /usr/aarch64-linux-gnu/include /usr/aarch64-linux-gnu/usr/include
+          sudo ln -s /usr/lib/gcc/aarch64-linux-gnu /usr/aarch64-linux-gnu/usr/lib/gcc/aarch64-linux-gnu
 
       - name: Test aarch64 cross-compiler
         run: |
