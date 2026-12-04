@@ -50,10 +50,10 @@ jobs:
         run: |
           TSIL_VERSION="${{ steps.tsil-version.outputs.version }}"
           URL="https://github.com/tsil-ukr/files/raw/main/%D0%B2%D0%B8%D0%BF%D1%83%D1%81%D0%BA%D0%B8-%D1%86%D1%96%D0%BB%D1%96/${TSIL_VERSION}/%D1%86%D1%96%D0%BB%D1%8C-${TSIL_VERSION}-%D0%BB%D1%96%D0%BD%D1%83%D0%BA%D1%81-%D1%96%D0%BA%D1%8186_64.tar.xz"
-          curl -fsSL "$URL" -o tsil.tar.xz
-          mkdir -p /opt/tsil
-          tar -xf tsil.tar.xz -C /opt/tsil --strip-components=1
-          rm -f tsil.tar.xz
+          curl -fsSL "$URL" -o /tmp/tsil.tar.xz
+          sudo mkdir -p /opt/tsil
+          sudo tar -xf /tmp/tsil.tar.xz -C /opt/tsil --strip-components=1
+          rm -f /tmp/tsil.tar.xz
 
       - name: Add Tsil to PATH
         run: echo "/opt/tsil/програми" >> "$GITHUB_PATH"
@@ -62,59 +62,60 @@ jobs:
         id: cache-mingw
         uses: actions/cache@v4
         with:
-          path: llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64
+          path: /opt/llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64
           key: llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64
 
       - name: Setup Windows cross-compilation (llvm-mingw)
         run: |
-          MINGW_DIR="llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64"
+          MINGW_DIR="/opt/llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64"
           if [ ! -d "$MINGW_DIR" ]; then
             MINGW_URL="https://github.com/mstorsjo/llvm-mingw/releases/download/20260616/llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64.tar.xz"
-            curl -fsSL "$MINGW_URL" -o mingw.tar.xz
-            tar -xf mingw.tar.xz
-            rm -f mingw.tar.xz
+            curl -fsSL "$MINGW_URL" -o /tmp/mingw.tar.xz
+            sudo tar -xf /tmp/mingw.tar.xz -C /opt
+            rm -f /tmp/mingw.tar.xz
           fi
-          echo "LLVM_MINGW_PATH=$PWD/$MINGW_DIR" >> "$GITHUB_ENV"
+          echo "LLVM_MINGW_PATH=$MINGW_DIR" >> "$GITHUB_ENV"
 
       - name: Cache Android NDK
         id: cache-ndk
         uses: actions/cache@v4
         with:
-          path: android-ndk-r27d
+          path: /opt/android-ndk-r27d
           key: android-ndk-r27d
 
       - name: Setup Android cross-compilation (NDK)
         run: |
-          NDK_DIR="android-ndk-r27d"
+          NDK_DIR="/opt/android-ndk-r27d"
           if [ ! -d "$NDK_DIR" ]; then
-            curl -fsSL "https://dl.google.com/android/repository/android-ndk-r27d-linux.zip" -o ndk.zip
-            unzip -q ndk.zip
-            rm -f ndk.zip
+            curl -fsSL "https://dl.google.com/android/repository/android-ndk-r27d-linux.zip" -o /tmp/ndk.zip
+            sudo unzip -q /tmp/ndk.zip -d /opt
+            rm -f /tmp/ndk.zip
           fi
-          echo "ANDROID_NDK_HOME=$PWD/$NDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
 
       - name: Restore osxcross cache
         id: cache-osxcross-restore
         uses: actions/cache/restore@v4
         with:
-          path: osxcross
+          path: /opt/osxcross
           key: osxcross-MacOSX14.0-v5
 
       - name: Setup MacOS cross-compilation (osxcross)
         run: |
-          if [ ! -d "osxcross/target" ]; then
-            rm -rf osxcross
-            git clone https://github.com/tpoechtrager/osxcross.git
+          if [ ! -d "/opt/osxcross/target" ]; then
+            sudo rm -rf /opt/osxcross
+            git clone https://github.com/tpoechtrager/osxcross.git /tmp/osxcross-src
             curl -fsSL "https://github.com/roblabla/MacOSX-SDKs/releases/download/macosx14.0/MacOSX14.0.sdk.tar.xz" \
-              -o osxcross/tarballs/MacOSX14.0.sdk.tar.xz
-            cd osxcross
-            UNATTENDED=1 ./build.sh
-            cd ..
+              -o /tmp/osxcross-src/tarballs/MacOSX14.0.sdk.tar.xz
+            sudo mkdir -p /opt/osxcross
+            sudo mv /tmp/osxcross-src/* /opt/osxcross/
+            rm -rf /tmp/osxcross-src
+            (cd /opt/osxcross && sudo UNATTENDED=1 ./build.sh)
           fi
 
-          echo "OSXCROSS_PATH=$PWD/osxcross/target" >> "$GITHUB_ENV"
+          echo "OSXCROSS_PATH=/opt/osxcross/target" >> "$GITHUB_ENV"
 
-          SDK_DIR=$(ls -d "$PWD"/osxcross/target/SDK/MacOSX*.sdk | head -n 1)
+          SDK_DIR=$(ls -d /opt/osxcross/target/SDK/MacOSX*.sdk | head -n 1)
           echo "CMAKE_FRAMEWORK_PATH=$SDK_DIR/System/Library/Frameworks" >> "$GITHUB_ENV"
           echo "CMAKE_INCLUDE_PATH=$SDK_DIR/usr/include" >> "$GITHUB_ENV"
 
@@ -123,7 +124,7 @@ jobs:
         if: steps.cache-osxcross-restore.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
-          path: osxcross
+          path: /opt/osxcross
           key: ${{ steps.cache-osxcross-restore.outputs.cache-primary-key }}
 
       - name: Write GPG secret files
@@ -162,9 +163,6 @@ jobs:
 
       - name: Build BibM windows-aarch64
         run: bash scripts/build.sh release windows-aarch64
-
-      - name: Build BibM android-aarch64
-        run: bash scripts/build.sh release android-aarch64
 
       - name: Build BibM android-aarch64
         run: bash scripts/build.sh release android-aarch64
