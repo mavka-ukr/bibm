@@ -128,16 +128,18 @@ jobs:
             curl -fsSL "https://github.com/roblabla/MacOSX-SDKs/releases/download/macosx14.0/MacOSX14.0.sdk.tar.xz" \
               -o /tmp/osxcross-src/tarballs/MacOSX14.0.sdk.tar.xz
             sudo mkdir -p /opt/osxcross
-            sudo mv /tmp/osxcross-src/* /opt/osxcross/
+            sudo cp -a /tmp/osxcross-src/. /opt/osxcross/
             rm -rf /tmp/osxcross-src
             (cd /opt/osxcross && sudo UNATTENDED=1 ./build.sh)
           fi
 
           echo "OSXCROSS_PATH=/opt/osxcross/target" >> "$GITHUB_ENV"
 
-          SDK_DIR=$(ls -d /opt/osxcross/target/SDK/MacOSX*.sdk | head -n 1)
-          echo "CMAKE_FRAMEWORK_PATH=$SDK_DIR/System/Library/Frameworks" >> "$GITHUB_ENV"
-          echo "CMAKE_INCLUDE_PATH=$SDK_DIR/usr/include" >> "$GITHUB_ENV"
+          SDK_DIR=$(find /opt/osxcross/target/SDK -maxdepth 1 -name "MacOSX*.sdk" | head -n 1)
+          if [ -n "$SDK_DIR" ]; then
+            echo "CMAKE_FRAMEWORK_PATH=$SDK_DIR/System/Library/Frameworks" >> "$GITHUB_ENV"
+            echo "CMAKE_INCLUDE_PATH=$SDK_DIR/usr/include" >> "$GITHUB_ENV"
+          fi
 
       - name: Save osxcross cache
         id: cache-osxcross-save
@@ -221,3 +223,7 @@ jobs:
               sleep 3
             done
           done
+
+      - name: Clean up GPG secret files
+        if: always()
+        run: rm -f .releasegpgkey .releasegpgkeypassphrase
