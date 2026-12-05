@@ -112,7 +112,7 @@ prefixed_lines() {
 
 # Проходимо по всіх файлах списку, кожен рядок уже з префіксом.
 while IFS= read -r line || [ -n "$line" ]; do
-  mkdir -p "$SEMIREADY_DIR/$(dirname "$line")"
+  mkdir -p "$(realpath "$SEMIREADY_DIR/$(dirname "$line")")"
 done < <(
   for f in "${LIST_FILES[@]}"; do
     prefixed_lines "$f"
