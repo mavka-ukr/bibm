@@ -119,7 +119,7 @@ done < <(
   done
 )
 
-ls -lah
+ls -lah >&2
 
 OFILES=""
 while IFS= read -r line || [ -n "$line" ]; do
