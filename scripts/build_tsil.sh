@@ -121,7 +121,7 @@ done < <(
 
 OFILES=""
 while IFS= read -r line || [ -n "$line" ]; do
-  echo "переклад $line" >&2
+  echo "переклад $(realpath --relative-to="$(pwd)" "$line")" >&2
   $TSIL_CMD \
     "$(realpath --relative-to="$(pwd)" "$SEMIREADY_DIR/$line.c")" -Ф=сіанг -П="$TSIL_PLATFORM" \
     перекласти \
