@@ -55,6 +55,8 @@ jobs:
         with:
           path: /opt/tsil
           key: tsil-${{ steps.tsil-version.outputs.version }}
+          restore-keys: |
+            tsil-
 
       - name: Download and extract Tsil
         if: steps.cache-tsil.outputs.cache-hit != 'true'
@@ -75,6 +77,8 @@ jobs:
         with:
           path: /opt/llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64
           key: llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64
+          restore-keys: |
+            llvm-mingw-
 
       - name: Setup Windows cross-compilation (llvm-mingw)
         run: |
@@ -93,6 +97,8 @@ jobs:
         with:
           path: /opt/android-ndk-r27d
           key: android-ndk-r27d
+          restore-keys: |
+            android-ndk-
 
       - name: Setup Android cross-compilation (NDK)
         run: |
@@ -110,6 +116,9 @@ jobs:
         with:
           path: /opt/osxcross
           key: osxcross-MacOSX14.0-v5
+          restore-keys: |
+            osxcross-MacOSX14.0-
+            osxcross-
 
       - name: Setup MacOS cross-compilation (osxcross)
         run: |
@@ -153,6 +162,8 @@ jobs:
           path: |
             scripts/*.tar.gz
           key: bibm-libs-${{ hashFiles('scripts/NCURSES_VERSION', 'scripts/READLINE_VERSION', 'scripts/LIBUV_VERSION', 'scripts/OPENSSL_VERSION', 'scripts/CURL_VERSION') }}
+          restore-keys: |
+            bibm-libs-
 
       - name: Download BibM libs
         run: bash scripts/download_libs.sh
