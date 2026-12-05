@@ -3,6 +3,7 @@ set -e
 
 RUNDIR="$PWD"
 
+FILE_NAME="bibm"
 PROGRAM_NAME="бібм"
 BUILD_VERSION=$(cat ВЕРСІЯ)
 BUILD_PLATFORM="$1"
@@ -72,7 +73,7 @@ prepare_platform_dir() {
 
 create_platform_tarball() {
   cd "$VERSIONDIR"
-  tar -cJvf "$PROGRAM_NAME-$BUILD_VERSION-$TSIL_SYSTEM-$TSIL_ARCH.tar.xz" "$PLATFORMDIRNAME"
+  tar -cJvf "$FILE_NAME-$BUILD_VERSION-$BUILD_PLATFORM.tar.xz" "$PLATFORMDIRNAME"
   rm -rf "$PLATFORMDIRNAME"
   cd - > /dev/null
 }
@@ -106,7 +107,7 @@ sign_release_files() {
 
   cd "$VERSIONDIR"
 
-  for file in $PROGRAM_NAME-"$BUILD_VERSION"-$TSIL_SYSTEM-$TSIL_ARCH.tar.xz; do
+  for file in $FILE_NAME-"$BUILD_VERSION"-$BUILD_PLATFORM.tar.xz; do
     [ ! -f "$file" ] && { echo "File not found: $file"; continue; }
 
     sha256sum "$file" > "$file.sha256"

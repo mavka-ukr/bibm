@@ -3,11 +3,12 @@ set -e
 
 RUNDIR="$PWD"
 
+FILE_NAME="bibm"
 PROGRAM_NAME="бібм"
 BUILD_VERSION=$(cat ВЕРСІЯ)
 
 VERSIONDIR="випуски/$BUILD_VERSION"
-PLATFORMDIRNAME="$PROGRAM_NAME-$BUILD_VERSION"
+PLATFORMDIRNAME="$FILE_NAME-$BUILD_VERSION"
 PLATFORMDIR="$VERSIONDIR/$PLATFORMDIRNAME"
 
 if [ -d "$VERSIONDIR" ]; then
@@ -18,9 +19,9 @@ fi
 mkdir -p "$PLATFORMDIR"
 
 create_source_tarball() {
-  local tarball="$VERSIONDIR/$PROGRAM_NAME-$BUILD_VERSION.tar"
-  tar -cf "$tarball" --exclude=.git --exclude-vcs --exclude-from=.gitignore --transform="s|^\.|$PROGRAM_NAME-$BUILD_VERSION|" .
-  tar -rf "$tarball" --transform="s|^\.gitignore|$PROGRAM_NAME-$BUILD_VERSION/.gitignore|" .gitignore
+  local tarball="$VERSIONDIR/$FILE_NAME-$BUILD_VERSION.tar"
+  tar -cf "$tarball" --exclude=.git --exclude-vcs --exclude-from=.gitignore --transform="s|^\.|$FILE_NAME-$BUILD_VERSION|" .
+  tar -rf "$tarball" --transform="s|^\.gitignore|$FILE_NAME-$BUILD_VERSION/.gitignore|" .gitignore
   xz -z "$tarball"
   rm -rf "$PLATFORMDIR"
 }
@@ -53,7 +54,7 @@ sign_release_files() {
 
   cd "$VERSIONDIR"
 
-  for file in $PROGRAM_NAME-"$BUILD_VERSION".tar.xz; do
+  for file in $FILE_NAME-"$BUILD_VERSION".tar.xz; do
     [ ! -f "$file" ] && { echo "File not found: $file"; continue; }
 
     sha256sum "$file" > "$file.sha256"
