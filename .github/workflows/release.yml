@@ -170,6 +170,12 @@ jobs:
       - name: Download BibM libs
         run: bash scripts/download_libs.sh
 
+      - name: Debug workspace and target file
+        run: |
+          pwd
+          git status --short
+          ls -la ./бібм/модулі/афс/_.ц
+
       - name: Build BibM linux-x86_64
         run: bash scripts/build.sh release linux-x86_64
 
