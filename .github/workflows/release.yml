@@ -2,8 +2,8 @@ name: Release
 
 on:
   push:
-    tags:
-      - "v*"
+    branches:
+      - dev
 
 permissions:
   contents: write
@@ -34,16 +34,16 @@ jobs:
         id: bibm-version
         run: echo "version=$(tr -d '[:space:]' < ВЕРСІЯ)" >> "$GITHUB_OUTPUT"
 
-      - name: Verify tag matches BibM version
-        env:
-          TAG_VERSION: ${{ github.ref_name }}
-          FILE_VERSION: ${{ steps.bibm-version.outputs.version }}
-        run: |
-          NORMALIZED_TAG="${TAG_VERSION#v}"
-          if [ "$NORMALIZED_TAG" != "$FILE_VERSION" ]; then
-            echo "Error: Tag '$TAG_VERSION' (version '$NORMALIZED_TAG') does not match ВЕРСІЯ ('$FILE_VERSION')."
-            exit 1
-          fi
+      # - name: Verify tag matches BibM version
+      #   env:
+      #     TAG_VERSION: ${{ github.ref_name }}
+      #     FILE_VERSION: ${{ steps.bibm-version.outputs.version }}
+      #   run: |
+      #     NORMALIZED_TAG="${TAG_VERSION#v}"
+      #     if [ "$NORMALIZED_TAG" != "$FILE_VERSION" ]; then
+      #       echo "Error: Tag '$TAG_VERSION' (version '$NORMALIZED_TAG') does not match ВЕРСІЯ ('$FILE_VERSION')."
+      #       exit 1
+      #     fi
 
       - name: Read Tsil version
         id: tsil-version
@@ -215,14 +215,14 @@ jobs:
           TAG: ${{ github.ref_name }}
           VERSION: ${{ steps.bibm-version.outputs.version }}
         run: |
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "$VERSION" --notes "Release $VERSION"
+          if ! gh release view "v$VERSION" >/dev/null 2>&1; then
+            gh release create "v$VERSION" --title "$VERSION" --notes "Release $VERSION"
           fi
 
           for f in "./випуски/$VERSION"/*; do
             [ -e "$f" ] || continue
             for attempt in 1 2 3; do
-              if gh release upload "$TAG" "$f" --clobber; then
+              if gh release upload "v$VERSION" "$f" --clobber; then
                 break
               fi
               echo "Retrying upload for $(basename "$f") (attempt $attempt)..."
