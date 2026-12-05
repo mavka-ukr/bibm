@@ -1,0 +1,32 @@
+name: Setup Tsil
+description: Cache, download, and add Tsil to PATH
+inputs:
+  tsil-version:
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Cache Tsil
+      id: cache-tsil
+      uses: actions/cache@v4
+      with:
+        path: /opt/tsil
+        key: tsil-${{ inputs.tsil-version }}
+        restore-keys: |
+          tsil-
+
+    - name: Download and extract Tsil
+      if: steps.cache-tsil.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        set -e
+        TSIL_VERSION="${{ inputs.tsil-version }}"
+        URL="https://github.com/tsil-ukr/files/raw/main/%D0%B2%D0%B8%D0%BF%D1%83%D1%81%D0%BA%D0%B8-%D1%86%D1%96%D0%BB%D1%96/${TSIL_VERSION}/%D1%86%D1%96%D0%BB%D1%8C-${TSIL_VERSION}-%D0%BB%D1%96%D0%BD%D1%83%D0%BA%D1%81-%D1%96%D0%BA%D1%8186_64.tar.xz"
+        curl -fsSL "$URL" -o /tmp/tsil.tar.xz
+        sudo mkdir -p /opt/tsil
+        sudo tar -xf /tmp/tsil.tar.xz -C /opt/tsil --strip-components=1
+        rm -f /tmp/tsil.tar.xz
+
+    - name: Add Tsil to PATH
+      shell: bash
+      run: echo "/opt/tsil/програми" >> "$GITHUB_PATH"

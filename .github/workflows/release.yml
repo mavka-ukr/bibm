@@ -9,26 +9,16 @@ permissions:
   contents: write
 
 jobs:
-  build-and-release:
+  prepare:
     runs-on: ubuntu-24.04
-
+    outputs:
+      version: ${{ steps.bibm-version.outputs.version }}
+      tsil_version: ${{ steps.tsil-version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install build tools
-        run: sudo apt-get update && sudo apt-get install -y build-essential git clang llvm lld cmake ninja-build xz-utils unzip libc6-dev-arm64-cross linux-libc-dev-arm64-cross gcc-aarch64-linux-gnu g++-aarch64-linux-gnu binutils-aarch64-linux-gnu libc6-arm64-cross
-
-      - name: Fix aarch64 cross-compiler sysroot paths
-        run: |
-          sudo mkdir -p /usr/aarch64-linux-gnu/usr/aarch64-linux-gnu
-          sudo ln -s /usr/aarch64-linux-gnu/lib /usr/aarch64-linux-gnu/usr/aarch64-linux-gnu/lib
-
-      - name: Test aarch64 cross-compiler
-        run: |
-          echo 'int main() { return 0; }' > test.c
-          /usr/bin/clang --target=aarch64-linux-gnu --sysroot=/usr/aarch64-linux-gnu -fuse-ld=lld -g -O0 test.c -o test
-          rm -f test.c test
-          echo "Cross-compiler test passed!"
+      - name: Install packaging tools
+        run: sudo apt-get update && sudo apt-get install -y xz-utils gnupg
 
       - name: Read BibM version
         id: bibm-version
@@ -49,106 +39,6 @@ jobs:
         id: tsil-version
         run: echo "version=$(tr -d '[:space:]' < ВЕРСІЯ_ЦІЛІ)" >> "$GITHUB_OUTPUT"
 
-      - name: Cache Tsil
-        id: cache-tsil
-        uses: actions/cache@v4
-        with:
-          path: /opt/tsil
-          key: tsil-${{ steps.tsil-version.outputs.version }}
-          restore-keys: |
-            tsil-
-
-      - name: Download and extract Tsil
-        if: steps.cache-tsil.outputs.cache-hit != 'true'
-        run: |
-          TSIL_VERSION="${{ steps.tsil-version.outputs.version }}"
-          URL="https://github.com/tsil-ukr/files/raw/main/%D0%B2%D0%B8%D0%BF%D1%83%D1%81%D0%BA%D0%B8-%D1%86%D1%96%D0%BB%D1%96/${TSIL_VERSION}/%D1%86%D1%96%D0%BB%D1%8C-${TSIL_VERSION}-%D0%BB%D1%96%D0%BD%D1%83%D0%BA%D1%81-%D1%96%D0%BA%D1%8186_64.tar.xz"
-          curl -fsSL "$URL" -o /tmp/tsil.tar.xz
-          sudo mkdir -p /opt/tsil
-          sudo tar -xf /tmp/tsil.tar.xz -C /opt/tsil --strip-components=1
-          rm -f /tmp/tsil.tar.xz
-
-      - name: Add Tsil to PATH
-        run: echo "/opt/tsil/програми" >> "$GITHUB_PATH"
-
-      - name: Cache llvm-mingw
-        id: cache-mingw
-        uses: actions/cache@v4
-        with:
-          path: /opt/llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64
-          key: llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64
-          restore-keys: |
-            llvm-mingw-
-
-      - name: Setup Windows cross-compilation (llvm-mingw)
-        run: |
-          MINGW_DIR="/opt/llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64"
-          if [ ! -d "$MINGW_DIR" ]; then
-            MINGW_URL="https://github.com/mstorsjo/llvm-mingw/releases/download/20260616/llvm-mingw-20260616-ucrt-ubuntu-22.04-x86_64.tar.xz"
-            curl -fsSL "$MINGW_URL" -o /tmp/mingw.tar.xz
-            sudo tar -xf /tmp/mingw.tar.xz -C /opt
-            rm -f /tmp/mingw.tar.xz
-          fi
-          echo "LLVM_MINGW_PATH=$MINGW_DIR" >> "$GITHUB_ENV"
-
-      - name: Cache Android NDK
-        id: cache-ndk
-        uses: actions/cache@v4
-        with:
-          path: /opt/android-ndk-r27d
-          key: android-ndk-r27d
-          restore-keys: |
-            android-ndk-
-
-      - name: Setup Android cross-compilation (NDK)
-        run: |
-          NDK_DIR="/opt/android-ndk-r27d"
-          if [ ! -d "$NDK_DIR" ]; then
-            curl -fsSL "https://dl.google.com/android/repository/android-ndk-r27d-linux.zip" -o /tmp/ndk.zip
-            sudo unzip -q /tmp/ndk.zip -d /opt
-            rm -f /tmp/ndk.zip
-          fi
-          echo "ANDROID_NDK_HOME=$NDK_DIR" >> "$GITHUB_ENV"
-
-      - name: Restore osxcross cache
-        id: cache-osxcross-restore
-        uses: actions/cache/restore@v4
-        with:
-          path: /opt/osxcross
-          key: osxcross-MacOSX14.0-v5
-          restore-keys: |
-            osxcross-MacOSX14.0-
-            osxcross-
-
-      - name: Setup MacOS cross-compilation (osxcross)
-        run: |
-          if [ ! -d "/opt/osxcross/target" ]; then
-            sudo rm -rf /opt/osxcross
-            git clone https://github.com/tpoechtrager/osxcross.git /tmp/osxcross-src
-            curl -fsSL "https://github.com/roblabla/MacOSX-SDKs/releases/download/macosx14.0/MacOSX14.0.sdk.tar.xz" \
-              -o /tmp/osxcross-src/tarballs/MacOSX14.0.sdk.tar.xz
-            sudo mkdir -p /opt/osxcross
-            sudo cp -a /tmp/osxcross-src/. /opt/osxcross/
-            rm -rf /tmp/osxcross-src
-            (cd /opt/osxcross && sudo UNATTENDED=1 ./build.sh)
-          fi
-
-          echo "OSXCROSS_PATH=/opt/osxcross/target" >> "$GITHUB_ENV"
-
-          SDK_DIR=$(find /opt/osxcross/target/SDK -maxdepth 1 -name "MacOSX*.sdk" | head -n 1)
-          if [ -n "$SDK_DIR" ]; then
-            echo "CMAKE_FRAMEWORK_PATH=$SDK_DIR/System/Library/Frameworks" >> "$GITHUB_ENV"
-            echo "CMAKE_INCLUDE_PATH=$SDK_DIR/usr/include" >> "$GITHUB_ENV"
-          fi
-
-      - name: Save osxcross cache
-        id: cache-osxcross-save
-        if: steps.cache-osxcross-restore.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: /opt/osxcross
-          key: ${{ steps.cache-osxcross-restore.outputs.cache-primary-key }}
-
       - name: Write GPG secret files
         env:
           RELEASEGPGKEY: ${{ secrets.RELEASEGPGKEY }}
@@ -158,62 +48,239 @@ jobs:
           printf '%s\n' "$RELEASEGPGKEYPASSPHRASE" > .releasegpgkeypassphrase
           chmod 600 .releasegpgkey .releasegpgkeypassphrase
 
-      - name: Cache BibM libs
-        uses: actions/cache@v4
-        with:
-          path: |
-            scripts/*.tar.gz
-          key: bibm-libs-${{ hashFiles('scripts/NCURSES_VERSION', 'scripts/READLINE_VERSION', 'scripts/LIBUV_VERSION', 'scripts/OPENSSL_VERSION', 'scripts/CURL_VERSION') }}
-          restore-keys: |
-            bibm-libs-
-
-      - name: Download BibM libs
-        run: bash scripts/download_libs.sh
-
-      - name: Debug workspace and target file
+      - name: Package BibM source
+        env:
+          VERSION: ${{ steps.bibm-version.outputs.version }}
         run: |
-          pwd
-          git status --short
-          ls -la ./бібм/модулі/афс/_.ц
-
-      - name: Build BibM linux-x86_64
-        run: bash scripts/build.sh release linux-x86_64
-
-      - name: Build BibM linux-aarch64
-        run: bash scripts/build.sh release linux-aarch64
-
-      - name: Build BibM macos-x86_64
-        run: bash scripts/build.sh release macos-x86_64
-
-      - name: Build BibM macos-aarch64
-        run: bash scripts/build.sh release macos-aarch64
-
-      - name: Build BibM windows-x86_64
-        run: bash scripts/build.sh release windows-x86_64
-
-      - name: Build BibM windows-aarch64
-        run: bash scripts/build.sh release windows-aarch64
-
-      - name: Build BibM android-aarch64
-        run: bash scripts/build.sh release android-aarch64
-
-      - name: Package BibM release
-        run: |
-          mkdir -p випуски
+          mkdir -p "випуски/$VERSION"
           bash scripts/package_source.sh
+
+      - name: Clean up GPG secret files
+        if: always()
+        run: rm -f .releasegpgkey .releasegpgkeypassphrase
+
+      - name: Upload source package artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-source
+          path: випуски/${{ steps.bibm-version.outputs.version }}/*
+
+  build-linux-x86_64:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y build-essential git clang llvm lld cmake ninja-build xz-utils unzip gnupg
+      - uses: ./.github/actions/setup-tsil
+        with:
+          tsil-version: ${{ needs.prepare.outputs.tsil_version }}
+      - uses: ./.github/actions/setup-gpg-libs
+        with:
+          gpg-key: ${{ secrets.RELEASEGPGKEY }}
+          gpg-passphrase: ${{ secrets.RELEASEGPGKEYPASSPHRASE }}
+      - run: bash scripts/build.sh release linux-x86_64
+      - env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          mkdir -p "випуски/$VERSION"
           bash scripts/package_platform.sh linux-x86_64
+      - if: always()
+        run: rm -f .releasegpgkey .releasegpgkeypassphrase
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-linux-x86_64
+          path: випуски/${{ needs.prepare.outputs.version }}/*
+
+  build-linux-aarch64:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y build-essential git clang llvm lld cmake ninja-build xz-utils unzip gnupg
+      - uses: ./.github/actions/setup-linux-aarch64
+      - uses: ./.github/actions/setup-tsil
+        with:
+          tsil-version: ${{ needs.prepare.outputs.tsil_version }}
+      - uses: ./.github/actions/setup-gpg-libs
+        with:
+          gpg-key: ${{ secrets.RELEASEGPGKEY }}
+          gpg-passphrase: ${{ secrets.RELEASEGPGKEYPASSPHRASE }}
+      - run: bash scripts/build.sh release linux-aarch64
+      - env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          mkdir -p "випуски/$VERSION"
           bash scripts/package_platform.sh linux-aarch64
+      - if: always()
+        run: rm -f .releasegpgkey .releasegpgkeypassphrase
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-linux-aarch64
+          path: випуски/${{ needs.prepare.outputs.version }}/*
+
+  build-macos-x86_64:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y build-essential git clang llvm lld cmake ninja-build xz-utils unzip gnupg
+      - uses: ./.github/actions/setup-tsil
+        with:
+          tsil-version: ${{ needs.prepare.outputs.tsil_version }}
+      - uses: ./.github/actions/setup-osxcross
+      - uses: ./.github/actions/setup-gpg-libs
+        with:
+          gpg-key: ${{ secrets.RELEASEGPGKEY }}
+          gpg-passphrase: ${{ secrets.RELEASEGPGKEYPASSPHRASE }}
+      - run: bash scripts/build.sh release macos-x86_64
+      - env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          mkdir -p "випуски/$VERSION"
           bash scripts/package_platform.sh macos-x86_64
+      - if: always()
+        run: rm -f .releasegpgkey .releasegpgkeypassphrase
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-macos-x86_64
+          path: випуски/${{ needs.prepare.outputs.version }}/*
+
+  build-macos-aarch64:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y build-essential git clang llvm lld cmake ninja-build xz-utils unzip gnupg
+      - uses: ./.github/actions/setup-tsil
+        with:
+          tsil-version: ${{ needs.prepare.outputs.tsil_version }}
+      - uses: ./.github/actions/setup-osxcross
+      - uses: ./.github/actions/setup-gpg-libs
+        with:
+          gpg-key: ${{ secrets.RELEASEGPGKEY }}
+          gpg-passphrase: ${{ secrets.RELEASEGPGKEYPASSPHRASE }}
+      - run: bash scripts/build.sh release macos-aarch64
+      - env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          mkdir -p "випуски/$VERSION"
           bash scripts/package_platform.sh macos-aarch64
+      - if: always()
+        run: rm -f .releasegpgkey .releasegpgkeypassphrase
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-macos-aarch64
+          path: випуски/${{ needs.prepare.outputs.version }}/*
+
+  build-windows-x86_64:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y build-essential git clang llvm lld cmake ninja-build xz-utils unzip gnupg
+      - uses: ./.github/actions/setup-tsil
+        with:
+          tsil-version: ${{ needs.prepare.outputs.tsil_version }}
+      - uses: ./.github/actions/setup-mingw
+      - uses: ./.github/actions/setup-gpg-libs
+        with:
+          gpg-key: ${{ secrets.RELEASEGPGKEY }}
+          gpg-passphrase: ${{ secrets.RELEASEGPGKEYPASSPHRASE }}
+      - run: bash scripts/build.sh release windows-x86_64
+      - env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          mkdir -p "випуски/$VERSION"
           bash scripts/package_platform.sh windows-x86_64
+      - if: always()
+        run: rm -f .releasegpgkey .releasegpgkeypassphrase
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-windows-x86_64
+          path: випуски/${{ needs.prepare.outputs.version }}/*
+
+  build-windows-aarch64:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y build-essential git clang llvm lld cmake ninja-build xz-utils unzip gnupg
+      - uses: ./.github/actions/setup-tsil
+        with:
+          tsil-version: ${{ needs.prepare.outputs.tsil_version }}
+      - uses: ./.github/actions/setup-mingw
+      - uses: ./.github/actions/setup-gpg-libs
+        with:
+          gpg-key: ${{ secrets.RELEASEGPGKEY }}
+          gpg-passphrase: ${{ secrets.RELEASEGPGKEYPASSPHRASE }}
+      - run: bash scripts/build.sh release windows-aarch64
+      - env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          mkdir -p "випуски/$VERSION"
           bash scripts/package_platform.sh windows-aarch64
+      - if: always()
+        run: rm -f .releasegpgkey .releasegpgkeypassphrase
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-windows-aarch64
+          path: випуски/${{ needs.prepare.outputs.version }}/*
+
+  build-android-aarch64:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y build-essential git clang llvm lld cmake ninja-build xz-utils unzip gnupg
+      - uses: ./.github/actions/setup-tsil
+        with:
+          tsil-version: ${{ needs.prepare.outputs.tsil_version }}
+      - uses: ./.github/actions/setup-ndk
+      - uses: ./.github/actions/setup-gpg-libs
+        with:
+          gpg-key: ${{ secrets.RELEASEGPGKEY }}
+          gpg-passphrase: ${{ secrets.RELEASEGPGKEYPASSPHRASE }}
+      - run: bash scripts/build.sh release android-aarch64
+      - env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          mkdir -p "випуски/$VERSION"
           bash scripts/package_platform.sh android-aarch64
+      - if: always()
+        run: rm -f .releasegpgkey .releasegpgkeypassphrase
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-android-aarch64
+          path: випуски/${{ needs.prepare.outputs.version }}/*
+
+  publish:
+    needs:
+      - prepare
+      - build-linux-x86_64
+      - build-linux-aarch64
+      - build-macos-x86_64
+      - build-macos-aarch64
+      - build-windows-x86_64
+      - build-windows-aarch64
+      - build-android-aarch64
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install GitHub CLI
+        run: sudo apt-get update && sudo apt-get install -y gh
+
+      - name: Download all release artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: випуски/${{ needs.prepare.outputs.version }}
+          merge-multiple: true
 
       - name: Create GitHub Release and upload assets
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
-          VERSION: ${{ steps.bibm-version.outputs.version }}
+          VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --title "$VERSION" --notes "Release $VERSION"
@@ -229,7 +296,3 @@ jobs:
               sleep 3
             done
           done
-
-      - name: Clean up GPG secret files
-        if: always()
-        run: rm -f .releasegpgkey .releasegpgkeypassphrase
