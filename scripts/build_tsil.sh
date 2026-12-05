@@ -119,8 +119,6 @@ done < <(
   done
 )
 
-ls -lah >&2
-
 OFILES=""
 while IFS= read -r line || [ -n "$line" ]; do
   echo "переклад $(realpath --relative-to="$(pwd)" "$line")" >&2

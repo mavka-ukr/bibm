@@ -55,8 +55,7 @@ jobs:
           curl -fsSL "$URL" -o /tmp/tsil.tar.xz
           sudo mkdir -p /opt/tsil
           sudo tar -xf /tmp/tsil.tar.xz -C /opt/tsil --strip-components=1
-          ls -lah /opt/tsil
-          ls -lah /opt/tsil/програми
+          sudo chown -R runner:runner /opt/tsil
           rm -f /tmp/tsil.tar.xz
 
       - name: Add Tsil to PATH
