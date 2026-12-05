@@ -3,7 +3,7 @@ name: Release
 on:
   push:
     branches:
-      - dev
+      - main
 
 permissions:
   contents: write
@@ -33,17 +33,6 @@ jobs:
       - name: Read BibM version
         id: bibm-version
         run: echo "version=$(tr -d '[:space:]' < ВЕРСІЯ)" >> "$GITHUB_OUTPUT"
-
-      # - name: Verify tag matches BibM version
-      #   env:
-      #     TAG_VERSION: ${{ github.ref_name }}
-      #     FILE_VERSION: ${{ steps.bibm-version.outputs.version }}
-      #   run: |
-      #     NORMALIZED_TAG="${TAG_VERSION#v}"
-      #     if [ "$NORMALIZED_TAG" != "$FILE_VERSION" ]; then
-      #       echo "Error: Tag '$TAG_VERSION' (version '$NORMALIZED_TAG') does not match ВЕРСІЯ ('$FILE_VERSION')."
-      #       exit 1
-      #     fi
 
       - name: Read Tsil version
         id: tsil-version
@@ -212,17 +201,16 @@ jobs:
       - name: Create GitHub Release and upload assets
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
           VERSION: ${{ steps.bibm-version.outputs.version }}
         run: |
-          if ! gh release view "v$VERSION" >/dev/null 2>&1; then
-            gh release create "v$VERSION" --title "$VERSION" --notes "Release $VERSION"
+          if ! gh release view "$VERSION" >/dev/null 2>&1; then
+            gh release create "$VERSION" --title "$VERSION" --notes "Release $VERSION"
           fi
 
           for f in "./випуски/$VERSION"/*; do
             [ -e "$f" ] || continue
             for attempt in 1 2 3; do
-              if gh release upload "v$VERSION" "$f" --clobber; then
+              if gh release upload "$VERSION" "$f" --clobber; then
                 break
               fi
               echo "Retrying upload for $(basename "$f") (attempt $attempt)..."
