@@ -52,7 +52,7 @@ jobs:
         env:
           VERSION: ${{ steps.bibm-version.outputs.version }}
         run: |
-          mkdir -p "випуски"
+          mkdir -p "випуски/$VERSION"
           bash scripts/package_source.sh
 
       - name: Clean up GPG secret files
@@ -82,7 +82,7 @@ jobs:
       - env:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          mkdir -p "випуски"
+          mkdir -p "випуски/$VERSION"
           bash scripts/package_platform.sh linux-x86_64
       - if: always()
         run: rm -f .releasegpgkey .releasegpgkeypassphrase
@@ -109,7 +109,7 @@ jobs:
       - env:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          mkdir -p "випуски"
+          mkdir -p "випуски/$VERSION"
           bash scripts/package_platform.sh linux-aarch64
       - if: always()
         run: rm -f .releasegpgkey .releasegpgkeypassphrase
@@ -136,7 +136,7 @@ jobs:
       - env:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          mkdir -p "випуски"
+          mkdir -p "випуски/$VERSION"
           bash scripts/package_platform.sh macos-x86_64
       - if: always()
         run: rm -f .releasegpgkey .releasegpgkeypassphrase
@@ -163,7 +163,7 @@ jobs:
       - env:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          mkdir -p "випуски"
+          mkdir -p "випуски/$VERSION"
           bash scripts/package_platform.sh macos-aarch64
       - if: always()
         run: rm -f .releasegpgkey .releasegpgkeypassphrase
@@ -190,7 +190,7 @@ jobs:
       - env:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          mkdir -p "випуски"
+          mkdir -p "випуски/$VERSION"
           bash scripts/package_platform.sh windows-x86_64
       - if: always()
         run: rm -f .releasegpgkey .releasegpgkeypassphrase
@@ -217,7 +217,7 @@ jobs:
       - env:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          mkdir -p "випуски"
+          mkdir -p "випуски/$VERSION"
           bash scripts/package_platform.sh windows-aarch64
       - if: always()
         run: rm -f .releasegpgkey .releasegpgkeypassphrase
@@ -244,7 +244,7 @@ jobs:
       - env:
           VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          mkdir -p "випуски"
+          mkdir -p "випуски/$VERSION"
           bash scripts/package_platform.sh android-aarch64
       - if: always()
         run: rm -f .releasegpgkey .releasegpgkeypassphrase
