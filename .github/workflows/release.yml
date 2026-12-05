@@ -179,10 +179,22 @@ jobs:
           bash scripts/package_platform.sh windows-aarch64
           bash scripts/package_platform.sh android-aarch64
 
-      - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.bibm-version.outputs.version }}
-          name: ${{ steps.bibm-version.outputs.version }}
-          files: |
-            ./випуски/${{ steps.bibm-version.outputs.version }}/*
+      - name: Create GitHub Release and upload assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.bibm-version.outputs.version }}
+        run: |
+          if ! gh release view "$VERSION" >/dev/null 2>&1; then
+            gh release create "$VERSION" --title "$VERSION" --notes "Release $VERSION"
+          fi
+
+          for f in "./випуски/$VERSION"/*; do
+            [ -e "$f" ] || continue
+            for attempt in 1 2 3; do
+              if gh release upload "$VERSION" "$f" --clobber; then
+                break
+              fi
+              echo "Retrying upload for $(basename "$f") (attempt $attempt)..."
+              sleep 3
+            done
+          done
