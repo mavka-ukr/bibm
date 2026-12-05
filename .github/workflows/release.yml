@@ -163,6 +163,7 @@ jobs:
         run: |
           pwd
           git status --short
+          ls -lah
           ls -la ./бібм/модулі/афс/_.ц
 
       - name: Build BibM linux-x86_64
