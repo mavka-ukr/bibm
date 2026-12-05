@@ -44,7 +44,6 @@ bash scripts/build.sh debug linux-x86_64
 - `windows-x86_64`
 - `windows-aarch64`
 - `android-aarch64`
-- `wasm64`
 
 Для будування для Windows треба вказати **абсолютний** шлях до [llvm-mingw](https://github.com/mstorsjo/llvm-mingw/releases/tag/20260616):
 

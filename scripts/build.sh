@@ -272,7 +272,7 @@ echo "створення виконуваного файлу"
 
 set -x
 
-$TARGET_CC -o $READY_DIR/$EXEOUTFILENAME програми/бібм/main.c
+$TARGET_CC -o $READY_DIR/$EXEOUTFILENAME external/main.c
 
 set +x
 
